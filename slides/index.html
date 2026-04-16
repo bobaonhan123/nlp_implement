@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reproducing Boozary et al. 2025</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css"
+    />
+    <link rel="stylesheet" href="assets/custom.css" />
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section class="title-slide">
+          <span class="hero-tag">Paper Summary + Reproduction</span>
+          <h1>Reproducing Boozary et al. (2025)</h1>
+          <p class="lead">
+            Enhancing customer retention with machine learning:<br />
+            Comparative analysis of ensemble models for churn prediction
+          </p>
+          <div class="kpi-row">
+            <div class="kpi">
+              <span class="value">70/15/15</span>
+              <span class="label">Train / Val / Test</span>
+            </div>
+            <div class="kpi">
+              <span class="value">SMOTE</span>
+              <span class="label">Train-Only</span>
+            </div>
+            <div class="kpi">
+              <span class="value">4 Models</span>
+              <span class="label">Compared</span>
+            </div>
+            <div class="kpi">
+              <span class="value">0 Hidden</span>
+              <span class="label">Hyperparams</span>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Paper at a Glance</h2>
+          <div class="grid-2">
+            <div class="card fragment fade-up">
+              <h3>Research Question</h3>
+              <ul>
+                <li>How accurately can telecom customer churn be predicted with ML?</li>
+                <li>Compare ensemble and baseline models under a shared pipeline.</li>
+                <li>Prioritize practical retention insights, not only raw accuracy.</li>
+              </ul>
+            </div>
+            <div class="card fragment fade-up">
+              <h3>Main Contributions</h3>
+              <ul>
+                <li>Clear preprocessing for mixed numerical and categorical features.</li>
+                <li>Class imbalance handling with train-only SMOTE to reduce leakage risk.</li>
+                <li>Evaluation with Accuracy, Precision, Recall, F1, and ROC AUC.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="credit">This deck summarizes the paper and shows a full end-to-end reproduction.</p>
+        </section>
+
+        <section>
+          <h2>Data and Feature Design (Reproduction)</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Proxy Dataset</h3>
+              <ul>
+                <li>IBM Telco Customer Churn (public proxy dataset).</li>
+                <li><span id="nRows">7043</span> rows, <span id="nCols">20</span> columns after dropping customerID.</li>
+                <li>Test churn rate: <span id="testChurnRate">26.49%</span>.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Feature Grouping</h3>
+              <ul>
+                <li>Numerical: <span id="numCount">4</span> columns (tenure, MonthlyCharges, ...).</li>
+                <li>Binary categorical: <span id="binCount">5</span> columns.</li>
+                <li>Multiclass categorical: <span id="multiCount">10</span> columns.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="kpi-row fragment fade-up">
+            <div class="kpi">
+              <span class="value" id="trainSize">4929</span>
+              <span class="label">Train</span>
+            </div>
+            <div class="kpi">
+              <span class="value" id="valSize">1057</span>
+              <span class="label">Validation</span>
+            </div>
+            <div class="kpi">
+              <span class="value" id="testSize">1057</span>
+              <span class="label">Test</span>
+            </div>
+            <div class="kpi">
+              <span class="value" id="smoteRate">26.5% -> 50%</span>
+              <span class="label">Train Rate Before/After SMOTE</span>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Methodology Overview</h2>
+          <div class="pipeline">
+            <div class="step">Raw CSV</div>
+            <div class="step">Train/Val/Test<br />70/15/15</div>
+            <div class="step">Median/Mode<br />Imputation</div>
+            <div class="step">Binary + OneHot<br />Encoding</div>
+            <div class="step">Min-Max<br />Scaling</div>
+            <div class="step strong">SMOTE<br />Train Only</div>
+          </div>
+          <div class="pipeline">
+            <div class="step">XGBoost</div>
+            <div class="step">Random Forest</div>
+            <div class="step">Logistic Reg</div>
+            <div class="step">KNN</div>
+            <div class="step">Validation</div>
+            <div class="step strong">Test + Artifacts</div>
+          </div>
+          <p class="credit">Goal: stay faithful to the paper while preventing leakage at every stage.</p>
+        </section>
+
+        <section>
+          <h2>Paper-Aligned Hyperparameters</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Key Settings</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>XGBoost</td>
+                  <td>learning_rate=0.1, max_depth=6, n_estimators=300, colsample_bytree=0.8, subsample=0.8</td>
+                </tr>
+                <tr>
+                  <td>RandomForest</td>
+                  <td>n_estimators=500, max_depth=10, min_samples_split=4</td>
+                </tr>
+                <tr>
+                  <td>LogisticRegression</td>
+                  <td>L2 regularization, C=1.0, solver=lbfgs</td>
+                </tr>
+                <tr>
+                  <td>KNN</td>
+                  <td>k=5, Euclidean distance, uniform weights</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h2>Test Set Performance (Reproduction)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Accuracy</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1</th>
+                  <th>ROC AUC</th>
+                </tr>
+              </thead>
+              <tbody id="testMetricsBody">
+                <tr>
+                  <td>XGBoost</td>
+                  <td>0.784</td>
+                  <td>0.594</td>
+                  <td>0.586</td>
+                  <td>0.590</td>
+                  <td>0.829</td>
+                </tr>
+                <tr>
+                  <td>RandomForest</td>
+                  <td>0.764</td>
+                  <td>0.542</td>
+                  <td>0.711</td>
+                  <td>0.615</td>
+                  <td>0.842</td>
+                </tr>
+                <tr class="best">
+                  <td>LogisticRegression</td>
+                  <td>0.747</td>
+                  <td>0.515</td>
+                  <td>0.800</td>
+                  <td>0.627</td>
+                  <td>0.847</td>
+                </tr>
+                <tr>
+                  <td>KNN</td>
+                  <td>0.680</td>
+                  <td>0.438</td>
+                  <td>0.736</td>
+                  <td>0.549</td>
+                  <td>0.753</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="credit" id="bestModelCredit">Best by test F1: LogisticRegression. Best by test AUC: LogisticRegression.</p>
+        </section>
+
+        <section>
+          <h2>Evaluation Visuals</h2>
+          <div class="figure-grid">
+            <div>
+              <img src="../outputs/figures/roc_curves_test.png" alt="ROC Curves" />
+              <p class="caption">ROC curves on the test split</p>
+            </div>
+            <div>
+              <img src="../outputs/figures/confusion_logisticregression.png" alt="Confusion Matrix Logistic" />
+              <p class="caption">Confusion matrix for Logistic Regression</p>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Reproducibility Artifacts</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Main Script</h3>
+              <ul>
+                <li>src/reproduce_boozary_2025.py</li>
+                <li>Auto-downloads the dataset when no local file is found.</li>
+                <li>Exports metrics.csv, summary.json, and best_model.joblib.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Run Commands</h3>
+              <pre><code class="language-powershell">python src/reproduce_boozary_2025.py
+python src/reproduce_boozary_2025.py --dataset data/raw/Telco-Customer-Churn.csv --output outputs</code></pre>
+            </div>
+          </div>
+          <p class="credit">Slides use reveal.js, and charts are loaded from outputs/figures after training.</p>
+        </section>
+
+        <section>
+          <h2>Key Takeaways from the Paper</h2>
+          <ul>
+            <li>The paper offers a practical and reproducible churn modeling workflow.</li>
+            <li>Model performance should be interpreted with business costs in mind, not accuracy alone.</li>
+            <li id="bestModelConclusion">In this reproduction, LogisticRegression achieved the strongest F1/AUC trade-off.</li>
+          </ul>
+          <p class="lead">Next steps: threshold tuning, cost-sensitive learning, and cross-dataset validation.</p>
+        </section>
+      </div>
+    </div>
+
+    <script src="assets/results.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/highlight.js"></script>
+    <script>
+      function toPercent(value) {
+        return (value * 100).toFixed(2) + "%";
+      }
+
+      function toFixed(value) {
+        return Number(value).toFixed(3);
+      }
+
+      function setText(id, value) {
+        const el = document.getElementById(id);
+        if (el && value !== undefined && value !== null) {
+          el.textContent = String(value);
+        }
+      }
+
+      function renderResults() {
+        const data = window.REPRO_RESULTS;
+        if (!data) {
+          return;
+        }
+
+        const summary = data.summary || {};
+        const splitSizes = summary.split_sizes || {};
+        const targetRate = summary.target_rate || {};
+        const groups = summary.feature_groups || {};
+        const testMetrics = data.test_metrics || [];
+        const bestModel = summary.best_model_by_test_f1 || "LogisticRegression";
+
+        setText("nRows", summary.n_rows);
+        setText("nCols", summary.n_columns);
+        setText("trainSize", splitSizes.train);
+        setText("valSize", splitSizes.validation);
+        setText("testSize", splitSizes.test);
+
+        if (
+          targetRate.train_before_smote !== undefined &&
+          targetRate.train_after_smote !== undefined
+        ) {
+          setText(
+            "smoteRate",
+            toPercent(targetRate.train_before_smote) + " -> " + toPercent(targetRate.train_after_smote)
+          );
+        }
+
+        if (targetRate.test !== undefined) {
+          setText("testChurnRate", toPercent(targetRate.test));
+        }
+
+        setText("numCount", (groups.numeric || []).length);
+        setText("binCount", (groups.binary || []).length);
+        setText("multiCount", (groups.multiclass || []).length);
+
+        const tbody = document.getElementById("testMetricsBody");
+        if (tbody && testMetrics.length > 0) {
+          const rowHtml = testMetrics
+            .map((row) => {
+              const bestClass = row.model === bestModel ? "best" : "";
+              return `
+                <tr class="${bestClass}">
+                  <td>${row.model}</td>
+                  <td>${toFixed(row.accuracy)}</td>
+                  <td>${toFixed(row.precision)}</td>
+                  <td>${toFixed(row.recall)}</td>
+                  <td>${toFixed(row.f1)}</td>
+                  <td>${toFixed(row.roc_auc)}</td>
+                </tr>
+              `;
+            })
+            .join("");
+          tbody.innerHTML = rowHtml;
+
+          let bestAucModel = testMetrics[0].model;
+          let bestAucValue = testMetrics[0].roc_auc;
+          for (const row of testMetrics) {
+            if (row.roc_auc > bestAucValue) {
+              bestAucValue = row.roc_auc;
+              bestAucModel = row.model;
+            }
+          }
+
+          setText(
+            "bestModelCredit",
+            "Best by test F1: " + bestModel + ". Best by test AUC: " + bestAucModel + "."
+          );
+
+          setText(
+            "bestModelConclusion",
+            "In this reproduction, " + bestModel + " achieved the highest test F1 on the proxy dataset."
+          );
+        }
+      }
+
+      renderResults();
+
+      Reveal.initialize({
+        hash: true,
+        width: 1280,
+        height: 720,
+        margin: 0.05,
+        transition: "slide",
+        backgroundTransition: "fade",
+        plugins: [RevealHighlight],
+      });
+    </script>
+  </body>
+</html>

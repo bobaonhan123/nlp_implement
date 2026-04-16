@@ -1,0 +1,44 @@
+{
+  "dataset_path": "c:\\Users\\hosyb\\Workspace\\ML\\nlppaper\\data\\raw\\Telco-Customer-Churn.csv",
+  "n_rows": 7043,
+  "n_columns": 20,
+  "split_sizes": {
+    "train": 4929,
+    "validation": 1057,
+    "test": 1057
+  },
+  "target_rate": {
+    "train_before_smote": 0.26536822884966527,
+    "train_after_smote": 0.5,
+    "validation": 0.26584673604541154,
+    "test": 0.26490066225165565
+  },
+  "feature_groups": {
+    "numeric": [
+      "SeniorCitizen",
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "binary": [
+      "gender",
+      "Partner",
+      "Dependents",
+      "PhoneService",
+      "PaperlessBilling"
+    ],
+    "multiclass": [
+      "MultipleLines",
+      "InternetService",
+      "OnlineSecurity",
+      "OnlineBackup",
+      "DeviceProtection",
+      "TechSupport",
+      "StreamingTV",
+      "StreamingMovies",
+      "Contract",
+      "PaymentMethod"
+    ]
+  },
+  "best_model_by_test_f1": "LogisticRegression"
+}
