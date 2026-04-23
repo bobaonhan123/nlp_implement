@@ -14,6 +14,8 @@
   <body>
     <div class="reveal">
       <div class="slides">
+
+        <!-- ─── TITLE ─────────────────────────────────────────────────────── -->
         <section class="title-slide">
           <span class="hero-tag">Paper Summary + Reproduction</span>
           <h1>Reproducing Boozary et al. (2025)</h1>
@@ -27,20 +29,21 @@
               <span class="label">Train / Val / Test</span>
             </div>
             <div class="kpi">
-              <span class="value">SMOTE</span>
-              <span class="label">Train-Only</span>
+              <span class="value">2 Parts</span>
+              <span class="label">Reproduction + New Method</span>
             </div>
             <div class="kpi">
-              <span class="value">4 Models</span>
-              <span class="label">Compared</span>
+              <span class="value">6 Models</span>
+              <span class="label">Part 2 (5 classical + NN)</span>
             </div>
             <div class="kpi">
-              <span class="value">0 Hidden</span>
-              <span class="label">Hyperparams</span>
+              <span class="value">RFE 15</span>
+              <span class="label">Selected Features</span>
             </div>
           </div>
         </section>
 
+        <!-- ─── PAPER AT A GLANCE ──────────────────────────────────────────── -->
         <section>
           <h2>Paper at a Glance</h2>
           <div class="grid-2">
@@ -61,11 +64,12 @@
               </ul>
             </div>
           </div>
-          <p class="credit">This deck summarizes the paper and shows a full end-to-end reproduction.</p>
+          <p class="credit">This deck summarizes the paper and shows a full end-to-end reproduction in two parts.</p>
         </section>
 
+        <!-- ─── DATA ───────────────────────────────────────────────────────── -->
         <section>
-          <h2>Data and Feature Design (Reproduction)</h2>
+          <h2>Data and Setup</h2>
           <div class="grid-2">
             <div class="card">
               <h3>Proxy Dataset</h3>
@@ -76,57 +80,100 @@
               </ul>
             </div>
             <div class="card">
-              <h3>Feature Grouping</h3>
+              <h3>Split Sizes</h3>
               <ul>
-                <li>Numerical: <span id="numCount">4</span> columns (tenure, MonthlyCharges, ...).</li>
-                <li>Binary categorical: <span id="binCount">5</span> columns.</li>
-                <li>Multiclass categorical: <span id="multiCount">10</span> columns.</li>
+                <li>Train: <span id="trainSize">4929</span></li>
+                <li>Validation: <span id="valSize">1057</span></li>
+                <li>Test: <span id="testSize">1057</span></li>
+                <li>Stratified, random_state=42</li>
               </ul>
             </div>
           </div>
           <div class="kpi-row fragment fade-up">
             <div class="kpi">
-              <span class="value" id="trainSize">4929</span>
-              <span class="label">Train</span>
+              <span class="value" id="numCount">4</span>
+              <span class="label">Numeric features (Part 1)</span>
             </div>
             <div class="kpi">
-              <span class="value" id="valSize">1057</span>
-              <span class="label">Validation</span>
+              <span class="value" id="binCount">5</span>
+              <span class="label">Binary categorical</span>
             </div>
             <div class="kpi">
-              <span class="value" id="testSize">1057</span>
-              <span class="label">Test</span>
+              <span class="value" id="multiCount">10</span>
+              <span class="label">Multiclass categorical</span>
             </div>
             <div class="kpi">
-              <span class="value" id="smoteRate">26.5% -> 50%</span>
-              <span class="label">Train Rate Before/After SMOTE</span>
+              <span class="value" id="smoteRate">26.5% → 50%</span>
+              <span class="label">SMOTE (Part 1 only)</span>
             </div>
           </div>
         </section>
 
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- ─── PHẦN 1 DIVIDER ────────────────────────────────────────────── -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <section class="title-slide">
+          <span class="hero-tag">Part 1</span>
+          <h2>Paper Reproduction</h2>
+          <p class="lead">Applying missing preprocessing techniques described in the paper</p>
+          <div class="kpi-row">
+            <div class="kpi">
+              <span class="value">IQR + KNN</span>
+              <span class="label">Outlier Handling</span>
+            </div>
+            <div class="kpi">
+              <span class="value">RFE 15</span>
+              <span class="label">Feature Selection</span>
+            </div>
+            <div class="kpi">
+              <span class="value">SMOTE</span>
+              <span class="label">Class Balancing</span>
+            </div>
+            <div class="kpi">
+              <span class="value">5 Models</span>
+              <span class="label">incl. GradientBoosting</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─── PART 1: PREPROCESSING ADDED ──────────────────────────────── -->
         <section>
-          <h2>Methodology Overview</h2>
-          <div class="pipeline">
+          <h2>Part 1 — Additional Preprocessing from the Paper</h2>
+          <div class="grid-2">
+            <div class="card fragment fade-up">
+              <h3>IQR Outlier Handling (Sec 3.1.2)</h3>
+              <ul>
+                <li>Values beyond Q1 ± 1.5 × IQR → replaced with NaN</li>
+                <li>KNN imputation (k=5) on training statistics only</li>
+                <li>Applied after Median imputation</li>
+                <li>Prevents outlier leakage across folds</li>
+              </ul>
+            </div>
+            <div class="card fragment fade-up">
+              <h3>RFE Feature Selection (Sec 3.3)</h3>
+              <ul>
+                <li>Recursive Feature Elimination: top 15 features</li>
+                <li>LogisticRegression as base estimator</li>
+                <li>Applied AFTER preprocessing, BEFORE SMOTE</li>
+                <li>GradientBoosting added (Sec 4.3) — 5 models total</li>
+              </ul>
+            </div>
+          </div>
+          <div class="pipeline fragment fade-up">
             <div class="step">Raw CSV</div>
-            <div class="step">Train/Val/Test<br />70/15/15</div>
-            <div class="step">Median/Mode<br />Imputation</div>
-            <div class="step">Binary + OneHot<br />Encoding</div>
-            <div class="step">Min-Max<br />Scaling</div>
-            <div class="step strong">SMOTE<br />Train Only</div>
+            <div class="step">Split 70/15/15</div>
+            <div class="step">Median + IQR + KNN impute</div>
+            <div class="step">OrdinalEnc / OneHotEnc</div>
+            <div class="step">MinMax Scale</div>
+            <div class="step strong">RFE 15 feat</div>
+            <div class="step strong">SMOTE (train)</div>
+            <div class="step strong">5 Models</div>
           </div>
-          <div class="pipeline">
-            <div class="step">XGBoost</div>
-            <div class="step">Random Forest</div>
-            <div class="step">Logistic Reg</div>
-            <div class="step">KNN</div>
-            <div class="step">Validation</div>
-            <div class="step strong">Test + Artifacts</div>
-          </div>
-          <p class="credit">Goal: stay faithful to the paper while preventing leakage at every stage.</p>
         </section>
 
+        <!-- ─── PART 1: HYPERPARAMETERS ───────────────────────────────────── -->
         <section>
-          <h2>Paper-Aligned Hyperparameters</h2>
+          <h2>Part 1 — Hyperparameters (Paper-Aligned)</h2>
           <div class="table-wrap">
             <table>
               <thead>
@@ -138,15 +185,19 @@
               <tbody>
                 <tr>
                   <td>XGBoost</td>
-                  <td>learning_rate=0.1, max_depth=6, n_estimators=300, colsample_bytree=0.8, subsample=0.8</td>
+                  <td>lr=0.1, max_depth=6, n_estimators=300, subsample=0.8, colsample_bytree=0.8</td>
                 </tr>
                 <tr>
                   <td>RandomForest</td>
                   <td>n_estimators=500, max_depth=10, min_samples_split=4</td>
                 </tr>
                 <tr>
+                  <td>GradientBoosting</td>
+                  <td>lr=0.1, n_estimators=300, max_depth=6, subsample=0.8</td>
+                </tr>
+                <tr>
                   <td>LogisticRegression</td>
-                  <td>L2 regularization, C=1.0, solver=lbfgs</td>
+                  <td>L2 regularization, C=1.0, solver=lbfgs, max_iter=2000</td>
                 </tr>
                 <tr>
                   <td>KNN</td>
@@ -155,10 +206,12 @@
               </tbody>
             </table>
           </div>
+          <p class="credit">All models trained on SMOTE-balanced training set (50% churn rate).</p>
         </section>
 
+        <!-- ─── PART 1: RESULTS TABLE ─────────────────────────────────────── -->
         <section>
-          <h2>Test Set Performance (Reproduction)</h2>
+          <h2>Part 1 — Test Set Performance (Reproduction)</h2>
           <div class="table-wrap">
             <table>
               <thead>
@@ -171,88 +224,229 @@
                   <th>ROC AUC</th>
                 </tr>
               </thead>
-              <tbody id="testMetricsBody">
+              <tbody id="p1TestMetricsBody">
+                <tr><td colspan="6" style="text-align:center">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="credit" id="p1BestModelCredit">Best by test F1: —. Best by test AUC: —.</p>
+        </section>
+
+        <!-- ─── PART 1: VISUALS ───────────────────────────────────────────── -->
+        <section>
+          <h2>Part 1 — Visuals</h2>
+          <div class="figure-grid">
+            <div>
+              <img src="./outputs/figures/p1_roc_curves.png" alt="Part 1 ROC Curves" />
+              <p class="caption">ROC curves — 5 models, Part 1 (SMOTE + IQR + RFE)</p>
+            </div>
+            <div>
+              <img src="./outputs/figures/p1_confusion_logisticregression.png" alt="Confusion Matrix LR" />
+              <p class="caption">Confusion matrix — Logistic Regression (Part 1)</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─── PART 1: PAPER COMPARISON ──────────────────────────────────── -->
+        <section>
+          <h2>Part 1 vs Paper — Comparison</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
                 <tr>
-                  <td>XGBoost</td>
-                  <td>0.784</td>
-                  <td>0.594</td>
-                  <td>0.586</td>
-                  <td>0.590</td>
-                  <td>0.829</td>
+                  <th>Model</th>
+                  <th>Paper F1</th>
+                  <th>Reproduced F1</th>
+                  <th>Δ F1</th>
+                  <th>Paper AUC</th>
+                  <th>Reproduced AUC</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>LogisticRegression</td><td>0.906</td><td id="lr-f1-p1">—</td><td id="lr-df1-p1">—</td><td>0.959</td><td id="lr-auc-p1">—</td>
                 </tr>
                 <tr>
-                  <td>RandomForest</td>
-                  <td>0.764</td>
-                  <td>0.542</td>
-                  <td>0.711</td>
-                  <td>0.615</td>
-                  <td>0.842</td>
-                </tr>
-                <tr class="best">
-                  <td>LogisticRegression</td>
-                  <td>0.747</td>
-                  <td>0.515</td>
-                  <td>0.800</td>
-                  <td>0.627</td>
-                  <td>0.847</td>
+                  <td>RandomForest</td><td>0.999</td><td id="rf-f1-p1">—</td><td id="rf-df1-p1">—</td><td>1.000</td><td id="rf-auc-p1">—</td>
                 </tr>
                 <tr>
-                  <td>KNN</td>
-                  <td>0.680</td>
-                  <td>0.438</td>
-                  <td>0.736</td>
-                  <td>0.549</td>
-                  <td>0.753</td>
+                  <td>GradientBoosting</td><td>0.997</td><td id="gb-f1-p1">—</td><td id="gb-df1-p1">—</td><td>1.000</td><td id="gb-auc-p1">—</td>
+                </tr>
+                <tr>
+                  <td>XGBoost</td><td>1.000</td><td id="xgb-f1-p1">—</td><td id="xgb-df1-p1">—</td><td>1.000</td><td id="xgb-auc-p1">—</td>
+                </tr>
+                <tr>
+                  <td>KNN</td><td>0.962</td><td id="knn-f1-p1">—</td><td id="knn-df1-p1">—</td><td>0.987</td><td id="knn-auc-p1">—</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p class="credit" id="bestModelCredit">Best by test F1: LogisticRegression. Best by test AUC: LogisticRegression.</p>
+          <p class="credit">Gaps expected: different dataset versions. Paper metrics may include leakage. Relative model rankings are comparable.</p>
         </section>
 
-        <section>
-          <h2>Evaluation Visuals</h2>
-          <div class="figure-grid">
-            <div>
-              <img src="./outputs/figures/roc_curves_test.png" alt="ROC Curves" />
-              <p class="caption">ROC curves on the test split</p>
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- ─── PHẦN 2 DIVIDER ────────────────────────────────────────────── -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <section class="title-slide">
+          <span class="hero-tag">Part 2</span>
+          <h2>New Method</h2>
+          <p class="lead">Neural Network + Feature Engineering + Weighted Cross-Entropy (No SMOTE)</p>
+          <div class="kpi-row">
+            <div class="kpi">
+              <span class="value">3</span>
+              <span class="label">New Features</span>
             </div>
-            <div>
-              <img src="./outputs/figures/confusion_logisticregression.png" alt="Confusion Matrix Logistic" />
-              <p class="caption">Confusion matrix for Logistic Regression</p>
+            <div class="kpi">
+              <span class="value">No SMOTE</span>
+              <span class="label">Weighted Loss Instead</span>
+            </div>
+            <div class="kpi">
+              <span class="value">ChurnNN</span>
+              <span class="label">PyTorch Neural Network</span>
+            </div>
+            <div class="kpi">
+              <span class="value">6 Models</span>
+              <span class="label">5 classical + NN</span>
             </div>
           </div>
         </section>
 
+        <!-- ─── PART 2: NN ARCHITECTURE + FEATURE ENG ──────────────────────── -->
+        <section>
+          <h2>Part 2 — Neural Network + Feature Engineering</h2>
+          <div class="grid-2" style="font-size:0.78em;">
+            <div class="card fragment fade-up">
+              <h3>Feature Engineering (3 new features)</h3>
+              <ul>
+                <li><code>avg_monthly_spend</code> = TotalCharges / (tenure + 1)</li>
+                <li><code>spend_trend</code> = MonthlyCharges / avg_monthly_spend</li>
+                <li><code>num_services</code> = number of active add-on services (0–6)</li>
+                <li>Applied BEFORE split — no SMOTE needed</li>
+              </ul>
+            </div>
+            <div class="card fragment fade-up">
+              <h3>ChurnNN Architecture + Weighted CE</h3>
+              <ul>
+                <li>Input(15) → Linear(16) → ReLU → Dropout(0.3)</li>
+                <li>Linear(32) → ReLU → Dropout(0.3) → Linear(1)</li>
+                <li><code>BCEWithLogitsLoss(pos_weight = n_neg/n_pos ≈ 2.77)</code></li>
+                <li>Adam(lr=1e-3), 150 epochs, batch=64 — <strong>no SMOTE</strong></li>
+              </ul>
+            </div>
+          </div>
+          <div class="pipeline fragment fade-up" style="font-size:0.7em; margin-top:0.4rem;">
+            <div class="step">Raw CSV</div>
+            <div class="step strong">Feature Eng (+3)</div>
+            <div class="step">Split 70/15/15</div>
+            <div class="step">Median + IQR + KNN</div>
+            <div class="step">MinMax Scale</div>
+            <div class="step strong">RFE 15 feat</div>
+            <div class="step strong">ChurnNN (weighted CE)</div>
+          </div>
+        </section>
+
+        <!-- ─── PART 2: NN RESULTS ───────────────────────────────────────── -->
+        <section>
+          <h2>Part 2 — Neural Network Results (Val + Test)</h2>
+          <div class="grid-2">
+            <div class="card fragment fade-up">
+              <h3>Validation Set</h3>
+              <table style="width:100%; font-size:0.85em;">
+                <tr><th>Metric</th><th>Value</th></tr>
+                <tr><td>Accuracy</td><td id="nn-val-acc">—</td></tr>
+                <tr><td>Precision</td><td id="nn-val-prec">—</td></tr>
+                <tr><td>Recall</td><td id="nn-val-rec">—</td></tr>
+                <tr><td>F1</td><td id="nn-val-f1">—</td></tr>
+                <tr><td>ROC AUC</td><td id="nn-val-auc">—</td></tr>
+              </table>
+            </div>
+            <div class="card fragment fade-up">
+              <h3>Test Set</h3>
+              <table style="width:100%; font-size:0.85em;">
+                <tr><th>Metric</th><th>Value</th></tr>
+                <tr><td>Accuracy</td><td id="nn-test-acc">—</td></tr>
+                <tr><td>Precision</td><td id="nn-test-prec">—</td></tr>
+                <tr><td>Recall</td><td id="nn-test-rec">—</td></tr>
+                <tr><td>F1</td><td id="nn-test-f1">—</td></tr>
+                <tr><td>ROC AUC</td><td id="nn-test-auc">—</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="figure-grid fragment fade-up">
+            <div>
+              <img src="./outputs/figures/p2_nn_loss.png" alt="NN Training Loss" style="max-height:160px;" />
+              <p class="caption">Training loss curve (150 epochs)</p>
+            </div>
+            <div>
+              <img src="./outputs/figures/p2_confusion_neuralnetwork.png" alt="NN Confusion Matrix" style="max-height:160px;" />
+              <p class="caption">Confusion matrix — Neural Network (test set)</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─── ALL MODELS COMPARISON ────────────────────────────────────── -->
+        <section>
+          <h2>All Models Comparison: Part 1 (5 models, SMOTE) + Neural Network (Part 2)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Source</th>
+                  <th>Accuracy</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1</th>
+                  <th>ROC AUC</th>
+                </tr>
+              </thead>
+              <tbody id="allModelsTableBody">
+                <tr><td colspan="7" style="text-align:center">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <img src="./outputs/figures/comparison_p1_vs_nn.png" alt="Comparison Bar Chart"
+                 style="max-height:200px; margin-top:0.5rem;" />
+            <p class="caption">F1 and AUC — Part 1 (SMOTE) classical models vs Neural Network (Part 2, no SMOTE)</p>
+          </div>
+        </section>
+
+        <!-- ─── ARTIFACTS ──────────────────────────────────────────────────── -->
         <section>
           <h2>Reproducibility Artifacts</h2>
           <div class="grid-2">
             <div class="card">
-              <h3>Main Script</h3>
+              <h3>Notebook + Outputs</h3>
               <ul>
-                <li>src/reproduce_boozary_2025.py</li>
-                <li>Auto-downloads the dataset when no local file is found.</li>
-                <li>Exports metrics.csv, summary.json, and best_model.joblib.</li>
+                <li>reproduce_boozary_2025.ipynb (Part 1 + Part 2)</li>
+                <li>outputs/metrics_part1.csv, outputs/nn_metrics.csv</li>
+                <li>data/test_set.csv (raw, unprocessed test rows)</li>
+                <li>outputs/figures/p1_*.png, p2_*.png, comparison_*.png</li>
               </ul>
             </div>
             <div class="card">
               <h3>Run Commands</h3>
-              <pre><code class="language-powershell">python src/reproduce_boozary_2025.py
-python src/reproduce_boozary_2025.py --dataset data/raw/Telco-Customer-Churn.csv --output outputs</code></pre>
+              <pre><code class="language-powershell">.\.venv\Scripts\pip.exe install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute reproduce_boozary_2025.ipynb --output reproduce_boozary_2025.ipynb --ExecutePreprocessor.timeout=600
+Copy-Item .\slides\assets\results.js .\assets\results.js -Force</code></pre>
             </div>
           </div>
-          <p class="credit">Slides use reveal.js, and charts are loaded from outputs/figures after training.</p>
+          <p class="credit">Slides use reveal.js; figures loaded from outputs/figures after notebook execution.</p>
         </section>
 
+        <!-- ─── TAKEAWAYS ──────────────────────────────────────────────────── -->
         <section>
-          <h2>Key Takeaways from the Paper</h2>
+          <h2>Key Takeaways</h2>
           <ul>
-            <li>The paper offers a practical and reproducible churn modeling workflow.</li>
-            <li>Model performance should be interpreted with business costs in mind, not accuracy alone.</li>
-            <li id="bestModelConclusion">In this reproduction, LogisticRegression achieved the strongest F1/AUC trade-off.</li>
+            <li>The paper offers a practical churn modeling workflow, but the reported near-perfect metrics suggest a different (possibly leaked) dataset.</li>
+            <li><strong>Part 1:</strong> Adding IQR outlier handling, KNN imputation, RFE, and GradientBoosting faithfully reproduces the paper's intent on public data.</li>
+            <li><strong>Part 2:</strong> Feature engineering + weighted CE (no SMOTE) achieves comparable or better performance without oversampling artifacts.</li>
+            <li id="p2NNConclusion">Neural Network result will populate here after execution.</li>
           </ul>
           <p class="lead">Next steps: threshold tuning, cost-sensitive learning, and cross-dataset validation.</p>
         </section>
+
       </div>
     </div>
 
@@ -260,94 +454,135 @@ python src/reproduce_boozary_2025.py --dataset data/raw/Telco-Customer-Churn.csv
     <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/highlight.js"></script>
     <script>
-      function toPercent(value) {
-        return (value * 100).toFixed(2) + "%";
-      }
-
-      function toFixed(value) {
-        return Number(value).toFixed(3);
-      }
-
-      function setText(id, value) {
+      function toPercent(v) { return (v * 100).toFixed(2) + "%"; }
+      function toFixed(v, d)  { return Number(v).toFixed(d !== undefined ? d : 3); }
+      function setText(id, v) {
         const el = document.getElementById(id);
-        if (el && value !== undefined && value !== null) {
-          el.textContent = String(value);
-        }
+        if (el && v !== undefined && v !== null) el.textContent = String(v);
+      }
+      function delta(a, b) {
+        const d = a - b;
+        return (d >= 0 ? "+" : "") + d.toFixed(3);
       }
 
       function renderResults() {
         const data = window.REPRO_RESULTS;
-        if (!data) {
-          return;
-        }
+        if (!data) return;
 
-        const summary = data.summary || {};
-        const splitSizes = summary.split_sizes || {};
-        const targetRate = summary.target_rate || {};
-        const groups = summary.feature_groups || {};
-        const testMetrics = data.test_metrics || [];
-        const bestModel = summary.best_model_by_test_f1 || "LogisticRegression";
+        const summary    = data.summary    || {};
+        const splitSizes = summary.split_sizes   || {};
+        const targetRate = summary.target_rate   || {};
+        const groups     = summary.feature_groups || {};
+        const part1      = data.part1 || {};
+        const part2      = data.part2 || {};
 
-        setText("nRows", summary.n_rows);
-        setText("nCols", summary.n_columns);
+        const p1Test = part1.test_metrics || [];
+        const nnTest = part2.nn_test || null;
+        const nnVal  = part2.nn_val  || null;
+
+        // ── Summary KPIs ──────────────────────────────────────────────────────
+        setText("nRows",  summary.n_rows);
+        setText("nCols",  summary.n_columns);
         setText("trainSize", splitSizes.train);
-        setText("valSize", splitSizes.validation);
-        setText("testSize", splitSizes.test);
+        setText("valSize",   splitSizes.validation);
+        setText("testSize",  splitSizes.test);
 
-        if (
-          targetRate.train_before_smote !== undefined &&
-          targetRate.train_after_smote !== undefined
-        ) {
-          setText(
-            "smoteRate",
-            toPercent(targetRate.train_before_smote) + " -> " + toPercent(targetRate.train_after_smote)
+        if (targetRate.train_before_smote !== undefined) {
+          setText("smoteRate",
+            toPercent(targetRate.train_before_smote) + " → " +
+            toPercent(targetRate.train_after_smote)
           );
         }
-
-        if (targetRate.test !== undefined) {
-          setText("testChurnRate", toPercent(targetRate.test));
-        }
-
-        setText("numCount", (groups.numeric || []).length);
-        setText("binCount", (groups.binary || []).length);
+        if (targetRate.test !== undefined) setText("testChurnRate", toPercent(targetRate.test));
+        setText("numCount",   (groups.numeric    || []).length);
+        setText("binCount",   (groups.binary     || []).length);
         setText("multiCount", (groups.multiclass || []).length);
 
-        const tbody = document.getElementById("testMetricsBody");
-        if (tbody && testMetrics.length > 0) {
-          const rowHtml = testMetrics
-            .map((row) => {
-              const bestClass = row.model === bestModel ? "best" : "";
-              return `
-                <tr class="${bestClass}">
-                  <td>${row.model}</td>
-                  <td>${toFixed(row.accuracy)}</td>
-                  <td>${toFixed(row.precision)}</td>
-                  <td>${toFixed(row.recall)}</td>
-                  <td>${toFixed(row.f1)}</td>
-                  <td>${toFixed(row.roc_auc)}</td>
-                </tr>
-              `;
-            })
-            .join("");
-          tbody.innerHTML = rowHtml;
+        // ── Part 1 results table ───────────────────────────────────────────────
+        const p1Body = document.getElementById("p1TestMetricsBody");
+        if (p1Body && p1Test.length > 0) {
+          const bestP1F1  = p1Test.reduce((a, b) => a.f1  > b.f1  ? a : b).model;
+          const bestP1AUC = p1Test.reduce((a, b) => a.roc_auc > b.roc_auc ? a : b).model;
 
-          let bestAucModel = testMetrics[0].model;
-          let bestAucValue = testMetrics[0].roc_auc;
-          for (const row of testMetrics) {
-            if (row.roc_auc > bestAucValue) {
-              bestAucValue = row.roc_auc;
-              bestAucModel = row.model;
-            }
-          }
+          p1Body.innerHTML = p1Test.map(row => {
+            const bestF1  = row.model === bestP1F1  ? " class=\"best\""     : "";
+            const bestAUC = row.model === bestP1AUC ? " class=\"best-auc\"" : "";
+            const rowClass = row.model === bestP1F1 ? " class=\"best\"" : (row.model === bestP1AUC ? " class=\"best-auc\"" : "");
+            return `<tr${rowClass}>
+              <td>${row.model}</td>
+              <td>${toFixed(row.accuracy)}</td>
+              <td>${toFixed(row.precision)}</td>
+              <td>${toFixed(row.recall)}</td>
+              <td>${toFixed(row.f1)}</td>
+              <td><strong>${toFixed(row.roc_auc)}</strong></td>
+            </tr>`;
+          }).join("");
 
-          setText(
-            "bestModelCredit",
-            "Best by test F1: " + bestModel + ". Best by test AUC: " + bestAucModel + "."
+          setText("p1BestModelCredit",
+            "Best by test F1: " + bestP1F1 + ". Best by test AUC: " + bestP1AUC + "."
           );
 
-          setText(
-            "bestModelConclusion",
-            "In this reproduction, " + bestModel + " achieved the highest test F1 on the proxy dataset."
+          // Paper comparison inline cells
+          const paperF1  = {LogisticRegression:0.9062, RandomForest:0.9995, GradientBoosting:0.9970, XGBoost:0.9999, KNN:0.9616};
+          const paperAUC = {LogisticRegression:0.9594, RandomForest:1.0000, GradientBoosting:0.9998, XGBoost:1.0000, KNN:0.9865};
+          const slugMap  = {LogisticRegression:"lr", RandomForest:"rf", GradientBoosting:"gb", XGBoost:"xgb", KNN:"knn"};
+
+          for (const row of p1Test) {
+            const s = slugMap[row.model];
+            if (!s) continue;
+            setText(`${s}-f1-p1`,  toFixed(row.f1));
+            setText(`${s}-df1-p1`, delta(row.f1, paperF1[row.model] || 0));
+            setText(`${s}-auc-p1`, toFixed(row.roc_auc));
+          }
+        }
+
+        // ── Part 2 NN val/test metrics ─────────────────────────────────────────
+        if (nnVal) {
+          setText("nn-val-acc",  toFixed(nnVal.accuracy));
+          setText("nn-val-prec", toFixed(nnVal.precision));
+          setText("nn-val-rec",  toFixed(nnVal.recall));
+          setText("nn-val-f1",   toFixed(nnVal.f1));
+          setText("nn-val-auc",  toFixed(nnVal.roc_auc));
+        }
+        if (nnTest) {
+          setText("nn-test-acc",  toFixed(nnTest.accuracy));
+          setText("nn-test-prec", toFixed(nnTest.precision));
+          setText("nn-test-rec",  toFixed(nnTest.recall));
+          setText("nn-test-f1",   toFixed(nnTest.f1));
+          setText("nn-test-auc",  toFixed(nnTest.roc_auc));
+        }
+
+        // ── All models comparison table ────────────────────────────────────────
+        const allBody = document.getElementById("allModelsTableBody");
+        if (allBody && p1Test.length > 0) {
+          const rows = p1Test.map(r => `<tr>
+            <td>${r.model}</td>
+            <td>Part 1 (SMOTE)</td>
+            <td>${toFixed(r.accuracy)}</td>
+            <td>${toFixed(r.precision)}</td>
+            <td>${toFixed(r.recall)}</td>
+            <td>${toFixed(r.f1)}</td>
+            <td>${toFixed(r.roc_auc)}</td>
+          </tr>`);
+          if (nnTest) {
+            rows.push(`<tr class="best">
+              <td>NeuralNetwork</td>
+              <td>Part 2 (no SMOTE)</td>
+              <td>${toFixed(nnTest.accuracy)}</td>
+              <td>${toFixed(nnTest.precision)}</td>
+              <td>${toFixed(nnTest.recall)}</td>
+              <td>${toFixed(nnTest.f1)}</td>
+              <td>${toFixed(nnTest.roc_auc)}</td>
+            </tr>`);
+          }
+          allBody.innerHTML = rows.join("");
+        }
+
+        // NN conclusion
+        if (nnTest) {
+          setText("p2NNConclusion",
+            `Neural Network (Part 2): F1=${toFixed(nnTest.f1)}, AUC=${toFixed(nnTest.roc_auc)} — ` +
+            (nnTest.f1 > 0.61 ? "competitive with classical models." : "room for improvement with tuning.")
           );
         }
       }

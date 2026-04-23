@@ -184,6 +184,11 @@ body {
   font-weight: 700;
 }
 
+.reveal table tbody tr.best-auc {
+  background: rgba(231, 111, 81, 0.10);
+  font-weight: 700;
+}
+
 .figure-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
