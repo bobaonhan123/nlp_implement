@@ -1,5 +1,5 @@
 {
-  "dataset_path": "C:\\Users\\hosyb\\Workspace\\ML\\nlppaper\\data\\raw\\Telco-Customer-Churn.csv",
+  "dataset_path": "c:\\Users\\hosyb\\Workspace\\ML\\nlppaper\\data\\raw\\Telco-Customer-Churn.csv",
   "n_rows": 7043,
   "n_columns": 20,
   "split_sizes": {

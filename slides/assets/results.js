@@ -1,6 +1,6 @@
 window.REPRO_RESULTS = {
   "summary": {
-    "dataset_path": "C:\\Users\\hosyb\\Workspace\\ML\\nlppaper\\data\\raw\\Telco-Customer-Churn.csv",
+    "dataset_path": "c:\\Users\\hosyb\\Workspace\\ML\\nlppaper\\data\\raw\\Telco-Customer-Churn.csv",
     "n_rows": 7043,
     "n_columns": 20,
     "split_sizes": {
@@ -48,29 +48,29 @@ window.REPRO_RESULTS = {
       {
         "model": "XGBoost",
         "split": "test",
-        "accuracy": 0.7540208136234626,
-        "precision": 0.527027027027027,
+        "accuracy": 0.7511825922421949,
+        "precision": 0.5227882037533512,
         "recall": 0.6964285714285714,
-        "f1": 0.6,
-        "roc_auc": 0.816420757492186
+        "f1": 0.5972434915773354,
+        "roc_auc": 0.8176365140650854
       },
       {
         "model": "RandomForest",
         "split": "test",
-        "accuracy": 0.7568590350047304,
-        "precision": 0.5281173594132029,
-        "recall": 0.7714285714285715,
-        "f1": 0.6269956458635704,
-        "roc_auc": 0.8392259606545321
+        "accuracy": 0.7587511825922422,
+        "precision": 0.5310173697270472,
+        "recall": 0.7642857142857142,
+        "f1": 0.6266471449487555,
+        "roc_auc": 0.8390949623092481
       },
       {
         "model": "GradientBoosting",
         "split": "test",
         "accuracy": 0.7587511825922422,
-        "precision": 0.5366568914956011,
-        "recall": 0.6535714285714286,
-        "f1": 0.5893719806763285,
-        "roc_auc": 0.8187235705092848
+        "precision": 0.5362318840579711,
+        "recall": 0.6607142857142857,
+        "f1": 0.592,
+        "roc_auc": 0.8221502114359256
       },
       {
         "model": "LogisticRegression",
@@ -95,29 +95,29 @@ window.REPRO_RESULTS = {
       {
         "model": "XGBoost",
         "split": "validation",
-        "accuracy": 0.7511825922421949,
-        "precision": 0.5257142857142857,
-        "recall": 0.6548042704626335,
-        "f1": 0.5832012678288431,
-        "roc_auc": 0.8097873940639101
+        "accuracy": 0.7540208136234626,
+        "precision": 0.5294117647058824,
+        "recall": 0.6725978647686833,
+        "f1": 0.5924764890282131,
+        "roc_auc": 0.8118006383681258
       },
       {
         "model": "RandomForest",
         "split": "validation",
-        "accuracy": 0.7540208136234626,
-        "precision": 0.5265822784810127,
-        "recall": 0.7402135231316725,
-        "f1": 0.6153846153846154,
-        "roc_auc": 0.8255150053197343
+        "accuracy": 0.7568590350047304,
+        "precision": 0.5309278350515464,
+        "recall": 0.7330960854092526,
+        "f1": 0.6158445440956651,
+        "roc_auc": 0.8240039255970943
       },
       {
         "model": "GradientBoosting",
         "split": "validation",
         "accuracy": 0.7625354777672658,
-        "precision": 0.5490196078431373,
-        "recall": 0.597864768683274,
-        "f1": 0.5724020442930153,
-        "roc_auc": 0.8092531276369372
+        "precision": 0.5474683544303798,
+        "recall": 0.6156583629893239,
+        "f1": 0.5795644891122278,
+        "roc_auc": 0.8085675239388048
       },
       {
         "model": "LogisticRegression",
@@ -143,20 +143,20 @@ window.REPRO_RESULTS = {
     "nn_test": {
       "model": "NeuralNetwork",
       "split": "test",
-      "accuracy": 0.759697256385998,
-      "precision": 0.530952380952381,
-      "recall": 0.7964285714285714,
-      "f1": 0.6371428571428571,
-      "roc_auc": 0.8525050560764846
+      "accuracy": 0.7530747398297067,
+      "precision": 0.5221445221445221,
+      "recall": 0.8,
+      "f1": 0.6318758815232722,
+      "roc_auc": 0.8502390145247287
     },
     "nn_val": {
       "model": "NeuralNetwork",
       "split": "validation",
-      "accuracy": 0.7483443708609272,
-      "precision": 0.5181598062953995,
-      "recall": 0.7615658362989324,
-      "f1": 0.6167146974063401,
-      "roc_auc": 0.827846975088968
+      "accuracy": 0.7464522232734153,
+      "precision": 0.5155875299760192,
+      "recall": 0.7651245551601423,
+      "f1": 0.6160458452722063,
+      "roc_auc": 0.8275121987012511
     }
   }
 };

@@ -144,8 +144,6 @@
               <div style="display:flex; flex-direction:column; gap:8px; font-size:0.8em;">
                 <div class="step" style="min-height:0; padding:10px;">📄 Raw CSV</div>
                 <div style="text-align:center; color:var(--text-muted);">↓</div>
-                <div class="step" style="min-height:0; padding:10px; border-color:var(--accent-main);">⚙️ Feature Engineering (+3 features)</div>
-                <div style="text-align:center; color:var(--text-muted);">↓</div>
                 <div class="step strong" style="min-height:0; padding:10px;">🔢 Median Impute → IQR Outlier → KNN Impute</div>
                 <div style="text-align:center; color:var(--text-muted);">↓</div>
                 <div class="step strong" style="min-height:0; padding:10px;">🔤 Ordinal / OneHot Encoding + MinMax Scale</div>
@@ -237,10 +235,6 @@
                   <td>n_estimators=500, max_depth=10, min_samples_split=4</td>
                 </tr>
                 <tr>
-                  <td>GradientBoosting</td>
-                  <td>lr=0.1, n_estimators=300, max_depth=6, subsample=0.8</td>
-                </tr>
-                <tr>
                   <td>LogisticRegression</td>
                   <td>L2 regularization, C=1.0, solver=lbfgs, max_iter=2000</td>
                 </tr>
@@ -315,9 +309,6 @@
                   <td>RandomForest</td><td>0.999</td><td id="rf-f1-p1">—</td><td id="rf-df1-p1">—</td><td>1.000</td><td id="rf-auc-p1">—</td>
                 </tr>
                 <tr>
-                  <td>GradientBoosting</td><td>0.997</td><td id="gb-f1-p1">—</td><td id="gb-df1-p1">—</td><td>1.000</td><td id="gb-auc-p1">—</td>
-                </tr>
-                <tr>
                   <td>XGBoost</td><td>1.000</td><td id="xgb-f1-p1">—</td><td id="xgb-df1-p1">—</td><td>1.000</td><td id="xgb-auc-p1">—</td>
                 </tr>
                 <tr>
@@ -335,7 +326,7 @@
         <section class="title-slide">
           <span class="hero-tag">Part 2</span>
           <h2>New Method</h2>
-          <p class="lead">Neural Network + Feature Engineering + Weighted Cross-Entropy (No SMOTE)</p>
+          <p class="lead">Neural Network + Weighted Cross-Entropy (No SMOTE)</p>
           <div class="kpi-row">
             <div class="kpi">
               <span class="value">3</span>
@@ -358,16 +349,10 @@
 
         <!-- ─── PART 2: NN ARCHITECTURE + FEATURE ENG ──────────────────────── -->
         <section>
-          <h2>Part 2 — Neural Network + Feature Engineering</h2>
+          <h2>Part 2 — Neural Network</h2>
           <div class="grid-2" style="font-size:0.78em;">
             <div class="card fragment fade-up">
-              <h3>Feature Engineering (3 new features)</h3>
-              <ul>
-                <li><code>avg_monthly_spend</code> = TotalCharges / (tenure + 1)</li>
-                <li><code>spend_trend</code> = MonthlyCharges / avg_monthly_spend</li>
-                <li><code>num_services</code> = number of active add-on services (0–6)</li>
-                <li>Applied BEFORE split — no SMOTE needed</li>
-              </ul>
+
             </div>
             <div class="card fragment fade-up">
               <h3>ChurnNN Architecture + Weighted CE</h3>
@@ -381,7 +366,6 @@
           </div>
           <div class="pipeline fragment fade-up" style="font-size:0.7em; margin-top:0.4rem;">
             <div class="step">Raw CSV</div>
-            <div class="step strong">Feature Eng (+3)</div>
             <div class="step">Split 70/15/15</div>
             <div class="step">Median + IQR + KNN</div>
             <div class="step">MinMax Scale</div>
@@ -485,8 +469,8 @@ Copy-Item .\slides\assets\results.js .\assets\results.js -Force</code></pre>
           <h2>Key Takeaways</h2>
           <ul>
             <li>The paper offers a practical churn modeling workflow, but the reported near-perfect metrics suggest a different (possibly leaked) dataset.</li>
-            <li><strong>Part 1:</strong> Adding IQR outlier handling, KNN imputation, RFE, and GradientBoosting faithfully reproduces the paper's intent on public data.</li>
-            <li><strong>Part 2:</strong> Feature engineering + weighted CE (no SMOTE) achieves comparable or better performance without oversampling artifacts.</li>
+            <li><strong>Part 1:</strong> Adding IQR outlier handling, KNN imputation, and RFE faithfully reproduces the paper's intent on public data.</li>
+            <li><strong>Part 2:</strong> Weighted CE (no SMOTE) achieves comparable or better performance without oversampling artifacts.</li>
             <li id="p2NNConclusion">Neural Network result will populate here after execution.</li>
           </ul>
           <p class="lead">Next steps: threshold tuning, cost-sensitive learning, and cross-dataset validation.</p>
@@ -568,9 +552,9 @@ Copy-Item .\slides\assets\results.js .\assets\results.js -Force</code></pre>
           );
 
           // Paper comparison inline cells
-          const paperF1  = {LogisticRegression:0.9062, RandomForest:0.9995, GradientBoosting:0.9970, XGBoost:0.9999, KNN:0.9616};
-          const paperAUC = {LogisticRegression:0.9594, RandomForest:1.0000, GradientBoosting:0.9998, XGBoost:1.0000, KNN:0.9865};
-          const slugMap  = {LogisticRegression:"lr", RandomForest:"rf", GradientBoosting:"gb", XGBoost:"xgb", KNN:"knn"};
+          const paperF1  = {LogisticRegression:0.9062, RandomForest:0.9995, XGBoost:0.9999, KNN:0.9616};
+          const paperAUC = {LogisticRegression:0.9594, RandomForest:1.0000, XGBoost:1.0000, KNN:0.9865};
+          const slugMap  = {LogisticRegression:"lr", RandomForest:"rf", XGBoost:"xgb", KNN:"knn"};
 
           for (const row of p1Test) {
             const s = slugMap[row.model];
